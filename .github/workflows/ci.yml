@@ -1,0 +1,50 @@
+name: AccessAble CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+      - name: Install dependencies
+        run: |
+          npm ci --prefix client
+          npm ci --prefix server
+      - name: Install browser
+        run: npm --prefix client exec -- playwright install --with-deps chromium
+      - name: Start API
+        run: |
+          JWT_SECRET='ci-only-signing-secret-not-used-outside-this-job-123456' \
+          MONGODB_URI='mongodb://127.0.0.1:27017/accessable_ci' \
+          CLIENT_ORIGIN='http://localhost:5173' \
+          PORT=5000 npm --prefix server start > /tmp/accessable-api.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:5000/api/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/accessable-api.log
+          exit 1
+      - name: Build frontend
+        run: npm --prefix client run build
+      - name: Run browser and API checks
+        run: npm --prefix client run test:e2e

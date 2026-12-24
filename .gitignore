@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+server/.mongo-data/
+
+# Build output
+dist/
+build/
+coverage/
+client/test-results/
+client/playwright-report/
+
+# Environment files (keep examples tracked)
+.env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+!client/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+ai-service/.env
+ai-service/.env.*
+!ai-service/.env.example
+
+# Logs and local tooling
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

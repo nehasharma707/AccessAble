@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: accessable-platform
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix client && npm run build --prefix client && npm ci --prefix server --omit=dev
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: MONGODB_URI
+        sync: false
+      - key: ROUTING_SERVICE_URL
+        value: https://valhalla1.openstreetmap.de
+      - key: ROUTING_CLIENT_ID
+        value: AccessAble (set a contactable identifier before public launch)

@@ -1,0 +1,11 @@
+{
+  "name": "accessable",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Accessibility intelligence platform monorepo",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "start:server": "npm --prefix server start"
+  }
+}
